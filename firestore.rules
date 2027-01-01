@@ -1,0 +1,207 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HARDENED HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.themeMode is string && data.themeMode in ['DARK', 'LIGHT'] &&
+        data.accentColor is string && data.accentColor in ['ELECTRIC_BLUE', 'SOFT_PURPLE', 'MINT_PULSE', 'SOLAR_AMBER'] &&
+        data.currencyCode is string && data.currencyCode in ['INR', 'USD', 'EUR', 'GBP', 'JPY'] &&
+        data.dailyGumTarget is int && data.dailyGumTarget >= 1 && data.dailyGumTarget <= 100 &&
+        data.dailySpendLimit is number && data.dailySpendLimit >= 0 && data.dailySpendLimit <= 100000000 &&
+        data.autoLockSeconds is int && data.autoLockSeconds in [0, 30, 60, 180, 300, 900] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSecurityVault(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.passcodeHash is string && data.passcodeHash.size() >= 32 && data.passcodeHash.size() <= 128 &&
+        data.passcodeSalt is string && data.passcodeSalt.size() >= 16 && data.passcodeSalt.size() <= 64 &&
+        data.passcodeLength is int && data.passcodeLength >= 4 && data.passcodeLength <= 6 &&
+        data.recoveryQuestion is string && data.recoveryQuestion.size() >= 4 && data.recoveryQuestion.size() <= 140 &&
+        data.recoveryAnswerHash is string && data.recoveryAnswerHash.size() >= 32 && data.recoveryAnswerHash.size() <= 128 &&
+        data.recoveryAnswerSalt is string && data.recoveryAnswerSalt.size() >= 16 && data.recoveryAnswerSalt.size() <= 64 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGumEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.delta is int && data.delta >= -50 && data.delta <= 50 && data.delta != 0 &&
+        isValidDateKey(data.dateKey) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+        data.entryTimeMillis is int && data.entryTimeMillis > 0 && data.entryTimeMillis <= 4102444800000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMoneyTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.type is string && data.type in ['INCOME', 'EXPENSE'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        isValidDateKey(data.dateKey) &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 400)) &&
+        data.txTimeMillis is int && data.txTimeMillis > 0 && data.txTimeMillis <= 4102444800000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomCategory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 30 &&
+        data.kind is string && data.kind in ['EXPENSE', 'INCOME', 'BOTH'] &&
+        (!('colorHex' in data) || (data.colorHex is string && data.colorHex.size() == 7 && data.colorHex.matches('^#[0-9a-fA-F]{6}$'))) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyNote(data, userId, dateKey) {
+      return data.userId is string && data.userId == userId &&
+        isValidDateKey(data.dateKey) && data.dateKey == dateKey &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+    match /users/{userId}/profile/{docId} {
+      allow get: if isOwner(userId) && docId == 'settings';
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        docId == 'settings' &&
+        incoming().keys().hasAll(['userId', 'themeMode', 'accentColor', 'currencyCode', 'dailyGumTarget', 'dailySpendLimit', 'autoLockSeconds', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'themeMode', 'accentColor', 'currencyCode', 'dailyGumTarget', 'dailySpendLimit', 'autoLockSeconds', 'createdAt', 'updatedAt']) &&
+        isValidUserSettings(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        docId == 'settings' &&
+        isValidUserSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['themeMode', 'accentColor', 'currencyCode', 'dailyGumTarget', 'dailySpendLimit', 'autoLockSeconds', 'updatedAt']);
+      allow delete: if isOwner(userId) && docId == 'settings';
+    }
+
+    match /users/{userId}/vault/{docId} {
+      allow get: if isOwner(userId) && docId == 'security';
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        docId == 'security' &&
+        incoming().keys().hasAll(['userId', 'passcodeHash', 'passcodeSalt', 'passcodeLength', 'recoveryQuestion', 'recoveryAnswerHash', 'recoveryAnswerSalt', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'passcodeHash', 'passcodeSalt', 'passcodeLength', 'recoveryQuestion', 'recoveryAnswerHash', 'recoveryAnswerSalt', 'createdAt', 'updatedAt']) &&
+        isValidSecurityVault(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        docId == 'security' &&
+        isValidSecurityVault(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['passcodeHash', 'passcodeSalt', 'passcodeLength', 'recoveryQuestion', 'recoveryAnswerHash', 'recoveryAnswerSalt', 'updatedAt']);
+      allow delete: if isOwner(userId) && docId == 'security';
+    }
+
+    match /users/{userId}/gum_entries/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll(['userId', 'delta', 'dateKey', 'entryTimeMillis', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'delta', 'dateKey', 'note', 'entryTimeMillis', 'createdAt', 'updatedAt']) &&
+        isValidGumEntry(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(entryId) &&
+        isValidGumEntry(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['delta', 'dateKey', 'note', 'entryTimeMillis', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow get: if isOwner(userId) && isValidId(txId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(txId) &&
+        incoming().keys().hasAll(['userId', 'type', 'amount', 'description', 'category', 'dateKey', 'txTimeMillis', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'type', 'amount', 'description', 'category', 'dateKey', 'note', 'txTimeMillis', 'createdAt', 'updatedAt']) &&
+        isValidMoneyTransaction(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(txId) &&
+        isValidMoneyTransaction(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'description', 'category', 'dateKey', 'note', 'txTimeMillis', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(txId);
+    }
+
+    match /users/{userId}/categories/{catId} {
+      allow get: if isOwner(userId) && isValidId(catId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidId(catId) &&
+        incoming().keys().hasAll(['userId', 'name', 'kind', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'kind', 'colorHex', 'createdAt', 'updatedAt']) &&
+        isValidCustomCategory(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(catId) &&
+        isValidCustomCategory(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'kind', 'colorHex', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(catId);
+    }
+
+    match /users/{userId}/daily_notes/{dateKey} {
+      allow get: if isOwner(userId) && isValidDateKey(dateKey);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidDateKey(dateKey) &&
+        incoming().keys().hasAll(['userId', 'dateKey', 'content', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'dateKey', 'content', 'createdAt', 'updatedAt']) &&
+        isValidDailyNote(incoming(), userId, dateKey);
+      allow update: if isOwner(userId) &&
+        isValidDateKey(dateKey) &&
+        isValidDailyNote(incoming(), userId, dateKey) &&
+        incoming().userId == existing().userId &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidDateKey(dateKey);
+    }
+  }
+}

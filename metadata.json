@@ -1,0 +1,6 @@
+{
+  "name": "DAYLOG",
+  "description": "Premium dark-theme personal daily tracker for chewing gum consumption, passcode-protected money management, spending analytics, daily notes, streaks, and calendar history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

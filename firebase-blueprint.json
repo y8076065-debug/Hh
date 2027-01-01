@@ -1,0 +1,279 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user DAYLOG appearance, currency, daily goals, and auto-lock preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this settings document."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["DARK", "LIGHT"],
+          "description": "Selected app theme mode."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["ELECTRIC_BLUE", "SOFT_PURPLE", "MINT_PULSE", "SOLAR_AMBER"],
+          "description": "Selected accent color palette."
+        },
+        "currencyCode": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "JPY"],
+          "description": "Display currency code for money values."
+        },
+        "dailyGumTarget": {
+          "type": "integer",
+          "description": "Daily chewing gum tracking target (1 to 100)."
+        },
+        "dailySpendLimit": {
+          "type": "number",
+          "description": "Daily personal spending limit."
+        },
+        "autoLockSeconds": {
+          "type": "integer",
+          "description": "Inactivity seconds before auto-locking the Money section."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "themeMode", "accentColor", "currencyCode", "dailyGumTarget", "dailySpendLimit", "autoLockSeconds", "createdAt", "updatedAt"]
+    },
+    "SecurityVault": {
+      "title": "SecurityVault",
+      "description": "Per-user hashed passcode and recovery question for the Money section privacy lock. Never stores plaintext passcodes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this vault."
+        },
+        "passcodeHash": {
+          "type": "string",
+          "description": "PBKDF2-HMAC-SHA256 hex digest of the passcode."
+        },
+        "passcodeSalt": {
+          "type": "string",
+          "description": "Hex-encoded random salt for the passcode hash."
+        },
+        "passcodeLength": {
+          "type": "integer",
+          "description": "Length of the configured passcode (4 to 6 digits)."
+        },
+        "recoveryQuestion": {
+          "type": "string",
+          "description": "User-selected security recovery question."
+        },
+        "recoveryAnswerHash": {
+          "type": "string",
+          "description": "PBKDF2-HMAC-SHA256 hex digest of the normalized recovery answer."
+        },
+        "recoveryAnswerSalt": {
+          "type": "string",
+          "description": "Hex-encoded random salt for the recovery answer hash."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "passcodeHash", "passcodeSalt", "passcodeLength", "recoveryQuestion", "recoveryAnswerHash", "recoveryAnswerSalt", "createdAt", "updatedAt"]
+    },
+    "GumEntry": {
+      "title": "GumEntry",
+      "description": "Timestamped chewing gum consumption log entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "delta": {
+          "type": "integer",
+          "description": "Signed gum count delta (-50 to 50, non-zero)."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local calendar date in YYYY-MM-DD format."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note for the gum entry."
+        },
+        "entryTimeMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds when the gum entry occurred."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "delta", "dateKey", "entryTimeMillis", "createdAt", "updatedAt"]
+    },
+    "MoneyTransaction": {
+      "title": "MoneyTransaction",
+      "description": "Private income or expense transaction in the Money Tracker.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["INCOME", "EXPENSE"],
+          "description": "Transaction direction."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Strictly positive transaction amount."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short transaction title or description."
+        },
+        "category": {
+          "type": "string",
+          "description": "Built-in or custom transaction category."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Local transaction date in YYYY-MM-DD format."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional extended notes."
+        },
+        "txTimeMillis": {
+          "type": "integer",
+          "description": "Epoch milliseconds timestamp of the transaction."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "type", "amount", "description", "category", "dateKey", "txTimeMillis", "createdAt", "updatedAt"]
+    },
+    "CustomCategory": {
+      "title": "CustomCategory",
+      "description": "User-defined transaction category.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the custom category."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["EXPENSE", "INCOME", "BOTH"],
+          "description": "Whether the category applies to expenses, income, or both."
+        },
+        "colorHex": {
+          "type": "string",
+          "description": "Optional hex color string (#RRGGBB)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "kind", "createdAt", "updatedAt"]
+    },
+    "DailyNote": {
+      "title": "DailyNote",
+      "description": "Short personal note associated with a specific calendar date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Calendar date in YYYY-MM-DD format."
+        },
+        "content": {
+          "type": "string",
+          "description": "Note body text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "dateKey", "content", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Stores user appearance, goals, currency, and auto-lock settings."
+    },
+    "/users/{userId}/vault/{docId}": {
+      "schema": { "$ref": "#/entities/SecurityVault" },
+      "description": "Stores hashed passcode and recovery question hash for the protected Money section."
+    },
+    "/users/{userId}/gum_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/GumEntry" },
+      "description": "Stores chewing gum consumption log entries for each user."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/MoneyTransaction" },
+      "description": "Stores private money income and expense transactions for each user."
+    },
+    "/users/{userId}/categories/{catId}": {
+      "schema": { "$ref": "#/entities/CustomCategory" },
+      "description": "Stores user-defined transaction categories."
+    },
+    "/users/{userId}/daily_notes/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyNote" },
+      "description": "Stores short daily notes keyed by YYYY-MM-DD date."
+    }
+  }
+}

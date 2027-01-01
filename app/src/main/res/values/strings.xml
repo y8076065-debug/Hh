@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">DAYLOG</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_gum">Gum</string>
+    <string name="nav_money">Money</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_tagline">Track daily chewing gum, private finances, notes, and streaks — synced securely to your personal cloud vault.</string>
+    <string name="money_locked">Locked</string>
+    <string name="money_unlock_prompt">Enter passcode to unlock your private Money tracker.</string>
+    <string name="privacy_passcode_notice">Your passcode protects in-app privacy and is stored only as a salted PBKDF2 hash. Cloud access is separately enforced per account via Google Sign-In and Firestore security rules.</string>
+</resources>

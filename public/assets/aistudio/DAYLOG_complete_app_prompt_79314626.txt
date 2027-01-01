@@ -1,0 +1,369 @@
+DAYLOG – PREMIUM DAILY TRACKER APP
+
+Build a fully functional, modern, mobile-first personal tracking application called DAYLOG.
+
+The application should help me track my daily chewing gum consumption, personal money, spending, savings, daily activities and statistics.
+
+The app should look and feel like a premium productivity and finance application, with a clean interface, smooth animations and excellent usability.
+
+==================================================
+1. DESIGN AND USER INTERFACE
+==================================================
+
+Create a premium, modern interface.
+
+Design requirements:
+- Dark theme by default.
+- Deep charcoal or almost-black background.
+- Slightly lighter dark grey cards.
+- Electric blue or soft purple accent colours.
+- Modern typography.
+- Rounded cards.
+- Subtle borders and shadows.
+- Minimal icons.
+- Clean spacing.
+- Beautiful graphs and statistics.
+- Fully responsive mobile-first layout.
+
+Animations:
+- Fast and smooth transitions.
+- Quick page transitions.
+- Subtle button press animations.
+- Animated number counters.
+- Smooth graph updates.
+- Subtle card hover effects.
+- Avoid unnecessarily long animations.
+
+Use a modern bottom navigation bar on mobile.
+
+==================================================
+2. HOME DASHBOARD
+==================================================
+
+Create a beautiful main dashboard containing:
+
+- Greeting based on the current time.
+- Current date and day.
+- Today's chewing gum count.
+- Current money balance (hidden until the money section is unlocked).
+- Today's spending.
+- Today's added money.
+- Daily activity summary.
+- Weekly progress.
+
+Create two main interactive dashboard cards.
+
+CHEWING GUM CARD:
+- Display today's gum count.
+- Large + button to add one gum.
+- Large - button to subtract one gum.
+- Quick access to custom adding.
+- Display daily target and progress.
+- Quick access to gum statistics.
+
+MONEY CARD:
+- Display current balance in a protected manner.
+- Show today's income and expenses after unlocking.
+- + button to add money.
+- - button to record spending.
+- Quick access to money statistics.
+
+Both cards should be interactive.
+
+==================================================
+3. CHEWING GUM TRACKER
+==================================================
+
+Create a dedicated chewing gum tracking section.
+
+Main features:
+- Large counter displaying today's total.
+- + button to increment by one.
+- - button to decrement by one.
+- Custom adder to add multiple gums at once.
+- Quick-add buttons: +1, +2, +5 and +10.
+- Custom entries with date and optional notes.
+- Undo the last action.
+- Reset today's count with confirmation.
+- Daily, weekly and monthly history.
+
+Statistics:
+- Today's total.
+- Weekly total.
+- Monthly total.
+- Daily average.
+- Highest consumption day.
+- Lowest consumption day.
+
+Graphs:
+- Daily consumption bar graph.
+- Weekly trend line graph.
+- Monthly consumption graph.
+
+Allow selecting any date to see the chewing gum count for that day.
+
+Store every entry with its timestamp so history and graphs remain accurate.
+
+==================================================
+4. MONEY TRACKER – PRIVATE SECTION
+==================================================
+
+Create a completely separate money management section.
+
+IMPORTANT: This section must be protected by a passcode system.
+
+PASSCODE SYSTEM:
+- Allow setting a 4–6 digit passcode on first use.
+- Require the passcode whenever entering the money section.
+- Automatically lock after a configurable inactivity period.
+- Allow changing the passcode.
+- Include a secure recovery mechanism.
+- Never store the passcode as plain text.
+- Keep all money information hidden from the public dashboard until unlocked.
+
+MONEY DASHBOARD:
+
+Display:
+- Current total balance.
+- Total money added.
+- Total money spent.
+- Today's transactions.
+- This week's transactions.
+- This month's transactions.
+
+MONEY ADDER:
+- Large + button.
+- Enter a custom amount.
+- Quick-add amount buttons.
+- Add a description.
+- Select a category.
+- Select a transaction date.
+- Add optional notes.
+- Save transaction.
+
+MONEY SUBTRACTOR:
+- Large - button.
+- Enter spending amount.
+- Add spending description.
+- Select category.
+- Add optional notes.
+- Select transaction date.
+- Save transaction.
+
+CATEGORIES:
+- Food.
+- Shopping.
+- Gaming.
+- Entertainment.
+- Transport.
+- Education.
+- Savings.
+- Other.
+
+Allow creating custom categories.
+
+==================================================
+5. MONEY STATISTICS AND GRAPHS
+==================================================
+
+Create a completely separate statistics page inside the protected money section.
+
+Include these graphs:
+1. Income vs expenses bar chart.
+2. Daily spending line graph.
+3. Monthly income graph.
+4. Monthly expense graph.
+5. Balance growth graph.
+6. Category-wise spending pie chart.
+
+GRAPH FILTERS:
+- Today.
+- Last 7 days.
+- Last 30 days.
+- Last 3 months.
+- This year.
+- Custom date range.
+
+All graphs must automatically update according to selected filters and actual saved transactions.
+
+TRANSACTION HISTORY:
+- Display all transactions.
+- Search transactions.
+- Filter by category.
+- Edit transactions.
+- Delete transactions with confirmation.
+- Show transaction date.
+- Show amount.
+- Show description.
+- Show transaction category.
+
+Automatically calculate the balance using all saved transactions.
+
+Ensure editing and deleting transactions correctly updates all statistics and balance calculations.
+
+==================================================
+6. DAILY ACTIVITY AND CALENDAR
+==================================================
+
+Create a calendar-based history section.
+
+Features:
+- Select any date.
+- View chewing gum consumption.
+- View money activity after unlocking the money section.
+- View daily notes.
+- Highlight dates with recorded activities.
+- View weekly summaries.
+
+Create a daily summary card showing all recorded activities for the selected date.
+
+==================================================
+7. ADDITIONAL USEFUL FEATURES
+==================================================
+
+DAILY NOTES:
+- Write short daily notes.
+- Save and edit notes.
+- Associate notes with specific dates.
+
+DAILY GOALS:
+- Set a daily chewing gum tracking target.
+- Set a personal spending limit.
+- Display goal progress.
+- Show progress history.
+
+STREAK SYSTEM:
+- Track consecutive days of logging activity.
+- Show weekly consistency.
+- Display monthly activity statistics.
+
+EXPORT AND BACKUP:
+- Export chewing gum records as CSV.
+- Export money transactions as CSV.
+- Export all application data as JSON.
+- Import previous JSON backups.
+- Include backup confirmation.
+
+==================================================
+8. SETTINGS
+==================================================
+
+Create a dedicated settings page.
+
+Include:
+- Dark/light theme toggle.
+- Change accent colour.
+- Currency selection.
+- Default currency: INR (₹).
+- Change passcode.
+- Configure automatic locking.
+- Configure daily goals.
+- Reset chewing gum section.
+- Reset money section.
+- Clear all data with confirmation.
+- Export and import backup.
+
+==================================================
+9. NAVIGATION STRUCTURE
+==================================================
+
+Use five main navigation destinations:
+
+1. HOME
+   Main overview dashboard.
+
+2. GUM
+   Chewing gum counter, history and statistics.
+
+3. MONEY
+   Protected finance dashboard, transactions and graphs.
+
+4. HISTORY
+   Calendar and daily activity history.
+
+5. SETTINGS
+   Application preferences and data management.
+
+Keep navigation simple, consistent and intuitive.
+
+==================================================
+10. DATA STORAGE AND RELIABILITY
+==================================================
+
+This is extremely important.
+
+- All data must persist after refreshing the app.
+- All data must remain available after restarting the application.
+- Use a suitable persistent database or local storage.
+- Every entry must have a unique ID.
+- Store accurate dates and timestamps.
+- Avoid duplicate transactions.
+- Ensure counters update immediately.
+- Graphs must use actual saved data.
+- Keep chewing gum and money records separate.
+- Never use fake statistics in the actual dashboard.
+- Show attractive empty states when no data exists.
+
+SECURITY:
+- Protect the money section with properly implemented authentication/passcode functionality.
+- Do not rely only on hiding the money screen using CSS.
+- If a backend exists, enforce access restrictions on the server.
+- If using local-only storage, clearly distinguish a privacy passcode from strong encrypted security.
+- Protect sensitive financial information.
+
+==================================================
+11. USER EXPERIENCE
+==================================================
+
+Make the application extremely easy to use daily.
+
+Important requirements:
+- Adding gum should take one tap.
+- Removing gum should take one tap.
+- Adding money should be quick.
+- Recording spending should be quick.
+- Keep the most frequently used buttons easily accessible.
+- Avoid unnecessary popups.
+- Use confirmation dialogs only for important actions.
+- Provide clear feedback after saving entries.
+- Make the app fast even with months of saved data.
+
+==================================================
+12. FINAL QUALITY REQUIREMENTS
+==================================================
+
+Build the complete working application, not just a visual prototype.
+
+Every feature must work.
+
+- Every + and - button must function.
+- Custom adders must work.
+- Passcode protection must work.
+- Transactions must save correctly.
+- Graphs must display real information.
+- All calculations must be accurate.
+- Data must persist.
+- Search and filtering must work.
+- Export and backup must work.
+- Navigation must work.
+- All screens must be responsive.
+- Include loading, empty and error states.
+
+Use reusable components and clean code architecture.
+
+PRIORITIES:
+1. Functionality.
+2. Data persistence.
+3. Money section privacy.
+4. Fast performance.
+5. Beautiful interface.
+6. Smooth animations.
+7. Simple daily usability.
+
+FINAL INSTRUCTION:
+
+Create DAYLOG as a polished, premium-quality personal daily tracking application that is genuinely usable every day.
+
+Do not leave unfinished buttons, placeholder functionality, fake statistics or non-functional graphs.
+
+Make the application feel like a professionally developed mobile application rather than a basic website.
